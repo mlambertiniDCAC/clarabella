@@ -37,7 +37,7 @@ No fuerces, no adivines, no resuelvas conflictos automáticamente.
 - **Autor = usuario real, nunca Claude.** Firmá con `git config user.name` y `git config user.email` del repo (si están vacíos, pedíselos al usuario). **No**
   agregar `Co-Authored-By: Claude` ni atribución a la IA.
 - **Master no se toca.** El diff sale de la branch `T#####`; el land ocurre recién cuando el
-  review aprueba (fuera de esta skill).
+  review aprueba (fuera de esta skill: eso es `clarabella:landear-diff`).
 - **Un diff por repo.** Si el ticket tocó varios repos, repetí el ciclo en cada uno — **en
   paralelo, no secuencial**: cada repo es independiente a la hora de enviar (commit propio,
   `.git` propio, Differential propia), no hay ninguna dependencia entre ellos. Lanzá los pasos

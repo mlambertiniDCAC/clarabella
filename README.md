@@ -108,6 +108,7 @@ Nada de esto viaja en el plugin: cada dev lo configura con sus propios datos.
 | `mostrar-diff` | Diff estilo GitHub en un puerto local, en vivo |
 | `cronista` | La crónica del ticket (para equipo, producto, el usuario y el próximo ticket), borradores de arc diff y comentario, y el registro de decisiones del proyecto |
 | `enviar-review` | Commit + `arc diff --create`, solo con aprobación explícita |
+| `landear-diff` | `arc patch` + `arc land --onto master` de una Differential aprobada, solo con aprobación explícita |
 | `bajar-entorno` | Apaga lo del ticket (contenedores, volúmenes, preview, datos de prueba) |
 | `crear-migracion` | Reglas para migraciones nasgrate |
 | `consultar-grafo` | Usa `graphify-out/` del repo si existe |

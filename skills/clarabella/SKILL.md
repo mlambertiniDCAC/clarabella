@@ -38,6 +38,7 @@ sus gates y formatos, y se respetan tal cual.
 | Ver el diff de lo que cambió | `clarabella:mostrar-diff` |
 | Contar / reportar / resumir lo que pasó en un ticket, "que el cronista cuente", "cerrá T#####" | `clarabella:cronista` |
 | Mandar a review, `arc diff` | `clarabella:enviar-review` (solo con aprobación explícita del usuario) |
+| Landear un diff aprobado a master, "landeá D#####", "arc land" | `clarabella:landear-diff` (solo con aprobación explícita del usuario) |
 | Bajar los contenedores del ticket, "apagá todo", que no consuma recursos al dope | `clarabella:bajar-entorno` |
 | Crear una migración de DB | `clarabella:crear-migracion` |
 | Consultar datos en una base (solo lectura) | `clarabella:leer-db` |
