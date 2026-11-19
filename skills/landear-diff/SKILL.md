@@ -87,24 +87,53 @@ mirar las respuestas guardadas en config, así que escribir `prompts` en `.git/a
 tipo `--yes`.
 
 La forma que funciona es darle una TTY de verdad con `script` y pasarle por stdin las
-confirmaciones de lo que el usuario ya pidió:
+confirmaciones de lo que el usuario ya pidió.
+
+**Corré `arc land` siempre en background, con la salida a un archivo** — nunca en
+foreground esperando a que termine, ni con un timeout largo que lo bloquee. Un land tarda
+minutos y en foreground quedás a ciegas: no ves en qué prompt está, no ves si ya pusheó, y
+el usuario espera sin novedades. **Prohibido `timeout 240 ... arc land` y cualquier variante
+bloqueante.**
 
 ```
-printf 'y\ny\n' | script -q /dev/null arc land --onto master --
+printf 'y\n' | script -q /dev/null arc land --onto master -- > <scratchpad>/land-D#####.log 2>&1
 ```
 
-- Pasá un `y` por cada confirmación que esperás: "Land these changes?" siempre, más una por
-  cada fila del paso 2 que haya dado positivo y el usuario ya haya visto.
-- Si se te acaban los `y`, `arc` queda esperando y el comando cuelga. Mandalo a background
-  o con timeout corto, escribí la salida a un archivo **sin pipe** (`> log 2>&1`, porque un
-  `| tail` te deja el archivo vacío hasta que termine) y leela para ver en qué prompt quedó.
+Lanzalo con `run_in_background` del Bash tool (o `&`) y después leé el log para ver dónde
+está. El log va al scratchpad de la sesión, no a `/tmp`.
+
+- La salida va al archivo **sin pipe** (`> log 2>&1`): un `| tail` te deja el archivo vacío
+  hasta que el comando termine.
+- Pasá un `y` por cada confirmación **que pregunta `arc`**, no por cada chequeo del paso 2:
+  los hallazgos del paso 2 (autor distinto, por ejemplo) los resolvés vos con el usuario y
+  no generan ningún prompt. El prompt seguro es "Land these changes?"; `arc` puede preguntar
+  algo más **después** del push, durante la limpieza local.
 - `--onto master` explícito: no dependas del default.
 - Si aparece un prompt que **no** estaba en el paso 2, cortá el comando y preguntá — ese es
   un hecho nuevo que el usuario no vio.
+- Si `arc` queda esperando porque se te acabaron los `y`, leé el log para ver en qué prompt
+  quedó y seguí desde el paso 4.b.
+
+## 4.b Si el land se interrumpió
+
+Si `arc land` murió, lo mataste, colgó o salió con error, **no concluyas nada todavía**:
+verificá primero (paso 5) y después actuá según lo que encontrás.
+
+| Qué encontraste | Qué significa | Qué hacer |
+|---|---|---|
+| El commit no está en `origin/master` | No landeó | Relanzá el paso 4 |
+| Está en `origin/master` y la revisión `Closed`, pero el repo quedó en `arcpatch-D#####` | **El land salió**; lo que quedó a medias es la limpieza local | Terminala a mano: `git switch master && git pull && git branch -D arcpatch-D#####` |
+| Está en `origin/master` pero la revisión sigue abierta | El push salió y el cierre no | Avisale al usuario. **No relances**: volverías a pushear lo mismo |
 
 ## 5. Verificar de verdad
 
-El log de `arc` no alcanza. Chequeá las dos puntas:
+**Ni el éxito ni el fracaso salen del log.** Un timeout, un exit ≠ 0 o un error en la
+salida **no significan que no landeó**: `arc` pushea a `origin/master` *antes* de terminar
+su limpieza local, así que un kill tardío deja el land hecho. Antes de decirle al usuario
+cualquier resultado — y con más razón "falló" o "no se pusheó" — chequeá las dos puntas. Es
+un `git fetch`: no hay excusa para reportar sin él.
+
+Chequeá las dos puntas:
 
 ```
 git -C microservicios/<repo> fetch origin && git -C microservicios/<repo> log --oneline -3 origin/master
@@ -123,3 +152,10 @@ figura `Closed`. Reportá el hash corto y, si el CI ya bumpeó la versión, tamb
   ver `no-gatear-cada-paso-del-ticket` en memoria.
 - **Landear con padres abiertos** → master queda con código que depende de algo que no está.
 - **Dar por landeado lo que dice el log** → verificá `origin/master` y el estado `Closed`.
+- **Dar por NO landeado lo que dice el log** → el mismo error al revés, y el más caro:
+  manda a repetir algo irreversible. Timeout o error no son "no landeó"; ver el paso 4.b.
+- **Correr `arc land` en foreground** → bloqueás al usuario minutos a ciegas; va en
+  background con log (paso 4).
+- **Leer la salida del pty como falla** → el `^D`, el eco de los `y`, el prompt "Land these
+  changes?" impreso dos veces y `tput: No value for $TERM and no -T specified` son normales
+  con stdin pipeado y sin `$TERM`; no significan que `arc` no leyó la confirmación.
