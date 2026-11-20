@@ -1,0 +1,52 @@
+#!/usr/bin/expect -f
+#
+# Corre `arc land` contestando sus prompts cuando aparecen en pantalla.
+#
+#   expect landear.exp [rama-onto] > <scratchpad>/land-D#####.log 2>&1
+#
+# Se corre desde el repo ya parado en arcpatch-D#####, con `arc` en el PATH.
+# La rama destino por default es master.
+#
+# Códigos de salida propios:
+#   8 → timeout (15 min sin novedades)
+#   9 → apareció un prompt que esta skill no conoce; NO se contestó y se cortó
+# Cualquier otro código es el de `arc land`.
+#
+# En los dos casos propios, igual hay que verificar el paso 5 antes de concluir
+# nada: `arc` pushea a origin/master ANTES de su limpieza local.
+
+set onto [expr {$argc > 0 ? [lindex $argv 0] : "master"}]
+
+set env(TERM) dumb
+set timeout 900
+
+set hecho_land 0
+set hecho_autor 0
+
+spawn arc land --onto $onto --
+
+# Los patrones conocidos consumen el prompt ENTERO, hasta el "[y/N" inclusive.
+# Si solo matchearan el texto, el "[y/N/?]" quedaría en el buffer y al volver por
+# exp_continue lo levantaría el patrón genérico de abajo, abortando un land sano.
+expect {
+    -re {Land these changes[^\n]*\[y/N} {
+        if {!$hecho_land} { send "y\r"; set hecho_land 1 }
+        exp_continue
+    }
+    -re {not the author of[^\n]*\[y/N} {
+        if {!$hecho_autor} { send "y\r"; set hecho_autor 1 }
+        exp_continue
+    }
+    -re {\[y/N} {
+        puts "\n*** PROMPT DESCONOCIDO: no lo contesto. Ver el paso 4.b y el paso 5. ***"
+        exit 9
+    }
+    timeout {
+        puts "\n*** TIMEOUT a los 900s. Ver el paso 4.b y el paso 5. ***"
+        exit 8
+    }
+    eof
+}
+
+catch wait resultado
+exit [lindex $resultado 3]
