@@ -39,7 +39,7 @@ sus gates y formatos, y se respetan tal cual.
 | Contar / reportar / resumir lo que pasó en un ticket, "que el cronista cuente", "cerrá T#####" | `clarabella:cronista` |
 | Mandar a review, `arc diff` | `clarabella:enviar-review` (solo con aprobación explícita del usuario) |
 | Landear un diff aprobado a master, "landeá D#####", "arc land" | `clarabella:landear-diff` (solo con aprobación explícita del usuario) |
-| Bajar los contenedores del ticket, "apagá todo", que no consuma recursos al dope | `clarabella:bajar-entorno` |
+| Bajar los contenedores del ticket, cerrar, "apagá todo", que no consuma recursos al dope | `clarabella:bajar-entorno` (además archiva el ticket en el cerebro y lo publica) |
 | Crear una migración de DB | `clarabella:crear-migracion` |
 | Consultar datos en una base (solo lectura) | `clarabella:leer-db` |
 | Buscar / arreglar vulnerabilidades en los repos Node, "vacuná los repos", "el prediff está rojo por npm audit" | `clarabella:vacunar-repos` |

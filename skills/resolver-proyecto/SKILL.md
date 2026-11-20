@@ -188,7 +188,8 @@ anterior está `revisado`.
 5. **Provisorias:** mostrale al usuario la ruta de cada `revision/provisorias.md`.
    Confirmadas → `spec.md`. Vetadas → pausa: el ticket vuelve al paso 4.
 6. **Envío:** decile al usuario el orden del lote y que apruebe el envío. Con su
-   aprobación explícita, `enviar-review` por ticket, en orden. Después `bajar-entorno`.
+   aprobación explícita, `enviar-review` por ticket, en orden. Después `bajar-entorno`, que
+   además archiva los tickets del lote en el cerebro y lo publica (su paso 7).
 7. `paso: terminado`.
 
 ## Pausas

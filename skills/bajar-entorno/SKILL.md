@@ -1,6 +1,6 @@
 ---
 name: bajar-entorno
-description: Usar como último paso de un ticket del workspace dcac-ia-context para APAGAR lo que el ticket dejó prendido — contenedores T#####-*, sus volúmenes, la DB del ticket, el preview de mostrar-diff y los datos de prueba (DB/Keycloak/Redis) — cuando el trabajo ya se envió a review y el entorno solo está consumiendo memoria. Triggers — "bajá el contenedor y cerramos", "apagá todo lo del ticket", "limpiá el entorno de T#####", "no quiero que consuma recursos al dope". Solo toca recursos del propio ticket: NO baja ni recrea infra compartida (Keycloak, Redis, ms-*, db-* de desarrollo) ni el worktree/branch mientras la Differential esté en review.
+description: Usar como último paso de un ticket del workspace dcac-ia-context para APAGAR lo que el ticket dejó prendido — contenedores T#####-*, sus volúmenes, la DB del ticket, el preview de mostrar-diff y los datos de prueba (DB/Keycloak/Redis) — cuando el trabajo ya se envió a review y el entorno solo está consumiendo memoria. Triggers — "bajá el contenedor y cerramos", "apagá todo lo del ticket", "limpiá el entorno de T#####", "no quiero que consuma recursos al dope". Como es el punto donde el ticket se da por cerrado, además archiva lo que pasó en el cerebro de contexto (vía cargar-portfolio) y lo publica al remoto con scripts/publicar_cierre.py — commit y push. Solo toca recursos del propio ticket: NO baja ni recrea infra compartida (Keycloak, Redis, ms-*, db-* de desarrollo) ni el worktree/branch mientras la Differential esté en review.
 ---
 
 # Bajar el entorno del ticket
@@ -16,7 +16,8 @@ cuando un ticket queda abandonado o pausado por mucho tiempo.
 ## Gate — el usuario lo pide o lo aprueba
 
 Bajar el entorno **destruye el estado de prueba** (DB del ticket, datos sembrados en
-Keycloak/Redis): si después hace falta re-verificar algo, hay que volver a armarlo.
+Keycloak/Redis): si después hace falta re-verificar algo, hay que volver a armarlo. Y el
+paso 7 **publica el cerebro al remoto**, que es irreversible desde acá.
 Corré esta skill solo cuando el usuario lo pidió explícitamente ("bajá todo", "cerramos")
 o aprobó la propuesta. No la encadenes sola después de `enviar-review`.
 
@@ -115,13 +116,56 @@ git -C microservicios/<ms> branch -d T#####     # -D si el ticket se descartó
 **Nunca** `rm -rf` de la carpeta del worktree: deja metadata huérfana en `.git/worktrees/`
 (si ya pasó, `git worktree prune`).
 
-## Paso 7 — Reportar
+## Paso 7 — Cerrar el ticket en el cerebro y publicarlo
+
+Bajar el entorno es el momento en que el ticket se da por cerrado: los dos flujos terminan
+acá (`resolver-ticket` después del paso 8, `resolver-proyecto` después del cierre del lote).
+Así que acá se archiva lo que pasó y se publica, en ese orden.
+
+**1. Archivar.** Invocá `cargar-portfolio` con lo que dejó el ticket. Esa skill decide a qué
+proyecto va cada cosa y con qué comando — vos no archives a mano. Lo que le pasás sale de
+`resumen.md` (o de `cronica.md` si el Cronista ya lo escribió):
+
+- las **decisiones** que se tomaron y por qué, sobre todo las que no se deducen del diff;
+- los **pendientes y riesgos** que quedan abiertos, incluido lo que no se verificó;
+- lo que se encontró **al margen** del ticket y es de otro proyecto.
+
+Si el ticket no dejó ninguna novedad que archivar (un fix mecánico, sin decisiones ni
+pendientes), saltealo y decilo en el informe. No inventes una anotación para llenar el paso.
+
+**2. Publicar.** Con el cerebro ya actualizado:
+
+```bash
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/publicar_cierre.py --ticket T##### --dry-run
+python3 ${CLAUDE_PLUGIN_ROOT}/scripts/publicar_cierre.py --ticket T#####
+```
+
+El `--dry-run` primero, siempre: dice qué se va a publicar antes de publicarlo.
+
+El script corre `bin/publicar` del cerebro, que commitea **y pushea**. Si no hay cerebro, lo
+dice y sale sin error. Si no hay nada sucio, no commitea.
+
+**Lo que el script informa y hay que leer:** `bin/publicar` publica todo `proyectos/` y
+`transversal/`, no solo lo del ticket, así que se lleva lo que otra sesión haya dejado a
+medio escribir. El script separa lo del ticket de lo arrastrado y lo cuenta por proyecto.
+**Eso va en el informe del paso 8, no se omite:** el usuario tiene que saber qué se publicó
+en su nombre. Si el arrastre incluye un proyecto que no esperabas, decilo antes de seguir.
+
+Si el push falla (sin red, sin permisos, el remoto adelantado), el script lo marca como
+`SIN PUSHEAR` con cuántos commits quedaron. **Frená y avisá** — no resuelvas un rebase ni
+fuerces el push por tu cuenta.
+
+## Paso 8 — Reportar
 
 Un cierre corto, en texto, sin adornos: qué se bajó (contenedores, volúmenes, preview),
 qué datos de prueba se limpiaron y dónde, qué quedó arriba **y por qué** (infra compartida,
 previews de otros tickets), y qué se conserva a propósito (worktree + branch + la
 Differential en review). Si quedó algún pendiente (un ticket nuevo sugerido, un dato que no
 se pudo borrar), nombralo.
+
+Sumá lo del paso 7: qué se archivó en el cerebro y en qué proyectos, el commit con que se
+publicó, y **qué arrastró de otras sesiones**, por proyecto. Si no se publicó (no había
+cerebro, no había cambios, el push falló), decí cuál de las tres.
 
 Si el ticket tiene `cronica.md`, agregá en su Tapa que el entorno ya está bajado, para que
 el que retome el ticket lo sepa.
@@ -141,3 +185,11 @@ el que retome el ticket lo sepa.
 - **Borrar el worktree/branch el mismo día que se envía la review** → todavía puede haber
   cambios pedidos; eso es el paso 6, después del land.
 - **Dar por limpio un teardown sin verificar** → siempre un conteo final en cero.
+- **Publicar sin pasar antes por `cargar-portfolio`** → se pushea un cerebro que no tiene lo
+  que el ticket decidió; el paso 7 es archivar y después publicar, en ese orden.
+- **Archivar a mano en vez de invocar `cargar-portfolio`** → esa skill resuelve el proyecto
+  contra el catálogo y elige entre anotar, estado y pendiente. Escribir el `proyecto.md`
+  directo se saltea el catálogo cerrado y la bandeja.
+- **Omitir del informe lo que el script arrastró de otras sesiones** → se publicó trabajo
+  ajeno en nombre del usuario y él no se enteró.
+- **Resolver a mano un push que falló** (rebase, `--force`) → frená y avisá.

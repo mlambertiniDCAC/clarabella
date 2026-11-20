@@ -64,7 +64,8 @@ guarda ahí. Si la sesión no está en la raíz del workspace, usá rutas absolu
 | 7 | Resumen del desarrollo | `resumir-ticket` | Plan + tests + resultado de testear-ticket + valor de producto + desvíos del plan/tests original. |
 | 8 | Enviar a review | `enviar-review` | Standalone, gateado por tu aprobación explícita en el chat — no depende de `.pipeline/envio.json` ni del dashboard. |
 
-Después del paso 8, cuando el usuario dice que cerramos: `bajar-entorno`.
+Después del paso 8, cuando el usuario dice que cerramos: `bajar-entorno`, que además de
+apagar el entorno archiva el ticket en el cerebro y lo publica (su paso 7).
 
 **Herramientas a pedido** (no son pasos; solo si el usuario las pide): `trazabilidad.py`
 después del paso 3, `reglas.py` antes del paso 6, `revisar-ticket` sobre el plan y los tests.
