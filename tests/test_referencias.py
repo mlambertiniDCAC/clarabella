@@ -8,7 +8,7 @@ PROHIBIDO = ['ciclo-ticket', 'modo ciclo', 'juicio-ticket', 'ensayar-juicio', 'c
              'docs/{proyecto}', 'docs/<proyecto>', 'docs/_pipeline', 'carpeta de `docs/`']
 
 ESCRIBEN = ['planear-ticket', 'planear-tests-ticket', 'implementar-ticket', 'testear-ticket',
-            'revisar-ticket', 'resumir-ticket', 'cronista', 'resolver-proyecto']
+            'revisar-ticket', 'resumir-ticket', 'cronista', 'resolver-proyecto', 'fichar']
 
 
 def archivos():

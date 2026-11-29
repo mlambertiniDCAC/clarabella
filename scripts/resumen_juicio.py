@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Ficha de un ticket para el juicio de valor: qué pide, qué toca, qué se decidió sin el
+"""Resumen de un ticket para el juicio de valor: qué pide, qué toca, qué se decidió sin el
 usuario y cuánto costó hasta acá. Cuenta y copia; no opina.
 
-Uso: fichas.py <carpeta del ticket>
+Uso: resumen_juicio.py <carpeta del ticket>
 """
 import re
 import sys
@@ -42,7 +42,7 @@ def main(carpeta):
                    if l.strip().startswith('-') and DECIDIDO_SIN_USUARIO.search(l)]
 
     secciones = [
-        (f'# Ficha — {titulo}', []),
+        (f'# Resumen para el juicio — {titulo}', []),
         ('## Qué pide', [objetivo]),
         ('## Repos', [f'- {r}' for r in repos] or [SIN_REGISTRO]),
         ('## Migraciones (menciones en el plan)', migraciones or ['ninguna']),

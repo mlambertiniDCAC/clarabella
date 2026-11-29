@@ -38,7 +38,7 @@ El lote cuelga del proyecto; `cerebro ubicar --proyecto "<nombre>" --tipo lotes
 ```
 <lote>/      L-<AAAA-MM-DD>-<slug> bajo lotes/ del proyecto
 ├── estado.json   ├── registro.md   ├── contratos.txt   ├── alineacion.md
-├── riesgos.md    ├── fichas/       ├── dictamen.md     └── cierre.md
+├── riesgos.md    ├── resumenes/    ├── dictamen.md     └── cierre.md
 <ticket>/    T#####-{slug} bajo {tipo}/ del proyecto, uno por ticket
 ```
 
@@ -135,7 +135,7 @@ Ticket con los dos artefactos → `estado: generado`. Todos → `paso: 3-alinear
 
 ## Paso 5 — Juicio de valor
 
-1. Por ticket: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/fichas.py {ticket} > {lote}/fichas/T#####.md`
+1. Por ticket: `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/resumen_juicio.py {ticket} > {lote}/resumenes/T#####.md`
 2. Decile al usuario, textual:
    > Para el juicio abrí otra terminal en la raíz del workspace y corré
    > `claude --agent clarabella:juez`. Pedile que juzgue `{lote}`. Cuando `dictamen.md`

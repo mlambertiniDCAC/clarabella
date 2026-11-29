@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'scripts' / 'fichas.py'
+SCRIPT = Path(__file__).resolve().parents[1] / 'scripts' / 'resumen_juicio.py'
 
 SPEC = """# E9 — Orquestar la aceptación
 
@@ -45,7 +45,7 @@ REGISTRO = """| # | Rol | Modelo | Resultado | Duración / tokens |
 """
 
 
-class Fichas(unittest.TestCase):
+class ResumenJuicio(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.t = Path(self.tmp.name, 'T23822-orquestar')
@@ -61,10 +61,10 @@ class Fichas(unittest.TestCase):
         r = subprocess.run([sys.executable, str(SCRIPT), str(self.t)], capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
 
-    def test_ficha_completa(self):
+    def test_resumen_completo(self):
         rc, out = self.correr()
         self.assertEqual(rc, 0, out)
-        self.assertIn('# Ficha — E9 — Orquestar la aceptación', out)
+        self.assertIn('# Resumen para el juicio — E9 — Orquestar la aceptación', out)
         self.assertIn('Que aceptar un compliance deje los permisos listos.', out)
         self.assertIn('- ms-psp\n- apigateway-psp', out)
         self.assertIn('Crea la migración de las tablas nuevas.', out)
@@ -86,7 +86,7 @@ class Fichas(unittest.TestCase):
         (self.t / 'plan.md').unlink()
         rc, out = self.correr()
         self.assertEqual(rc, 0, out)
-        self.assertIn('# Ficha — T23822-orquestar', out)
+        self.assertIn('# Resumen para el juicio — T23822-orquestar', out)
         self.assertIn('## Qué pide\nsin registro', out)
 
 

@@ -1,6 +1,6 @@
 ---
 name: juzgar-proyecto
-description: Usar en una sesión aparte (claude --agent clarabella:juez) para dictaminar si la solución de un lote de resolver-proyecto sirve al proyecto, antes de implementarla — no si está bien hecha, eso lo cubren la alineación y los tests. Lee las fichas, la alineación y los contratos, escribe dictamen.md y deja que el usuario decida aprobar, recortar o frenar. Triggers — "juzgá el lote L-…", "¿vale la pena esto?", "dictamen del proyecto". NO revisa calidad técnica, NO implementa.
+description: Usar en una sesión aparte (claude --agent clarabella:juez) para dictaminar si la solución de un lote de resolver-proyecto sirve al proyecto, antes de implementarla — no si está bien hecha, eso lo cubren la alineación y los tests. Lee los resúmenes de cada ticket, la alineación y los contratos, escribe dictamen.md y deja que el usuario decida aprobar, recortar o frenar. Triggers — "juzgá el lote L-…", "¿vale la pena esto?", "dictamen del proyecto". NO revisa calidad técnica, NO implementa.
 ---
 
 # Juzgar proyecto
@@ -12,7 +12,7 @@ tests. Acá no se discute calidad técnica.
 ## Qué leés
 
 En `<lote>/`, la carpeta del lote que fijó `resolver-proyecto`:
-- `fichas/*.md`: una por ticket (qué pide, repos, migraciones, contrato, lo decidido sin el
+- `resumenes/*.md`: uno por ticket (qué pide, repos, migraciones, contrato, lo decidido sin el
   usuario, costo hasta acá).
 - `alineacion.md`: choques y lo que el hilado no resuelve.
 - `contratos.txt`: el cruce de contratos y el orden del lote.

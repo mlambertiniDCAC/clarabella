@@ -92,6 +92,8 @@ Nada de esto viaja en el plugin: cada dev lo configura con sus propios datos.
 | Skill | Para qué |
 |-------|----------|
 | `clarabella` | Puerta de entrada: entiende el pedido y deriva a la skill que va |
+| `fichar` | De un problema a una ficha lista para cargar en la ticketera: antecedentes, tres soluciones en paralelo, crítica con rúbrica, artifact y cola en el cerebro |
+| `fichar-bug` | El protocolo de investigación de un bug: contexto en una ronda, replicación en solo lectura y la secuencia real |
 | `resolver-ticket` | Los 8 pasos manuales (0.3.0): vos con el control, en la sesión, sin subagentes |
 | `resolver-proyecto` | Uno o más tickets, solos: Coordinador, generadores, alineación, juicio antes de implementar, Implementador con Obreros, casos como scripts |
 | `juzgar-proyecto` | El Juez, en sesión aparte: dictamina si la solución de un lote sirve, antes de implementarla |
@@ -121,17 +123,30 @@ Nada de esto viaja en el plugin: cada dev lo configura con sus propios datos.
 
 | Script | Qué hace |
 |--------|----------|
+| `antecedentes.py --proyecto … --termino …` | Antecedentes de un problema antes de ficharlo: estado, pendientes sin cerrar, tickets archivados, coincidencias con archivo y línea, artifacts y relaciones |
 | `trazabilidad.py <ticket>` | Cruza los `CA#` de la spec con `Cubre:` del plan y la columna `Criterio` de los tests |
 | `reglas.py --worktree … --ownership …` | Alertas de tabla ajena, llamada entre ms y estado en clase sobre el diff (incluye archivos nuevos); `--snapshot` para el delta |
 | `hechos.py <ticket> --worktree …` | Datos duros para el Cronista (economía con el contexto retomado aparte, RED/GREEN, repos, hallazgos, decisiones) |
 | `contratos.py <tickets>` | Cruza lo que cada ticket expone y consume, detecta consumos sin dueño y ciclos, y da el orden del lote; `--deriva` al cierre |
-| `fichas.py <ticket>` | Ficha de un ticket para el juicio |
+| `resumen_juicio.py <ticket>` | Resumen de un ticket para el juicio |
 | `correr_casos.py <ticket> [--red]` | RED y GREEN sin tokens: corre `casos/<ms>/T##.sh` |
 | `vacunas.py --worktree … --repo … --out …` | Scan de un repo Node en contenedores efímeros (npm audit + trivy fs/image/secret) normalizado a JSON chico; `--detectar` lista los repos Node, `--comandos` imprime el fix y la validación |
 
 `vacunar-repos` despacha un **Veterinario** (sonnet · medio) por repo.
 
 Tests: `python3 -m unittest discover -s tests -v`.
+
+## Flujo de `fichar` (antes de que exista el ticket)
+
+0. Tipo (`bug` · `deuda-tecnica` · `desarrollo`), proyecto y lugar: la ficha es `tickets/<slug>.md` (con `E##-` si el proyecto numera su stock) y su material, la carpeta hermana
+1. `problema.md` con lo que trajo el usuario y sus adjuntos
+2. `antecedentes.py` → ¿esto ya se intentó? (gate: si ya hay ticket del mismo problema, se avisa)
+3. La investigación del tipo — en un bug, `fichar-bug`: contexto en una ronda y el Rastreador
+4. Tres Solucionadores en paralelo, sin verse
+5. El Crítico puntúa con rúbrica y recomienda; **elige el usuario**
+6. Artifact autocontenido con una ancla por ficha (índice, SVG inline), registrado en el cerebro
+7. La ficha: idea, enlace a la ficha completa, criterios `CA#`, alcance — y su fila en el índice de `tickets/`
+8. A la cola de pendientes; con el `T#####`, `cerebro bautizar` copia la ficha como `spec.md` y arranca `resolver-ticket`
 
 ## Flujo de `resolver-ticket` (manual)
 
@@ -175,5 +190,13 @@ Se arranca con `claude --agent clarabella:coordinador` desde la raíz del worksp
 | Obrero | Sonnet · medio (alto al escalar) | Implementa la Parte de un microservicio |
 | Revisor | Sonnet · medio | Revisa la implementación de un repo |
 | Cronista | Sonnet · medio | Cuenta lo que pasó |
+
+Roles de `fichar`:
+
+| Rol | Modelo · esfuerzo | Qué hace |
+|-----|-------------------|----------|
+| Rastreador | Sonnet · alto | Replica el bug en solo lectura y escribe la secuencia real |
+| Solucionador | Sonnet · alto | Una propuesta completa, sin saber de las otras dos |
+| Crítico | Opus · alto | Puntúa con la rúbrica y recomienda; no decide |
 
 Quién despacha: el Coordinador a todos; el Implementador a sus Obreros, Correctores y QA.
