@@ -8,6 +8,7 @@ con los tickets que ya existen y con las coincidencias de los términos del prob
 material archivado, cada una con archivo y línea.
 
 Uso: antecedentes.py --proyecto "<texto>" [--termino <palabra>]... [--tope N]
+     [--por-archivo N]
 """
 import argparse
 import json
@@ -25,6 +26,8 @@ CATEGORIAS_TICKET = ("desarrollo", "soporte", "tickets")
 CIERTAS = ("exacta", "alias", "contenido")
 
 TOPE = 15
+
+POR_ARCHIVO = 3
 
 RECORTE = 160
 
@@ -70,8 +73,11 @@ def tickets_previos(carpeta):
     return previos
 
 
-def coincidencias(carpeta, terminos, tope=TOPE):
-    """Las líneas del material archivado que nombran alguno de los términos."""
+def coincidencias(carpeta, terminos, tope=TOPE, por_archivo=POR_ARCHIVO):
+    """Las líneas del material archivado que nombran alguno de los términos.
+
+    Con tope por archivo, para que un documento largo no se coma el informe entero.
+    """
     if carpeta is None or not terminos:
         return []
     buscados = [re.compile(rf"\b{re.escape(t.strip())}\b", re.I) for t in terminos if t.strip()]
@@ -81,14 +87,18 @@ def coincidencias(carpeta, terminos, tope=TOPE):
             lineas = archivo.read_text(encoding="utf-8").splitlines()
         except OSError:
             continue
+        del_archivo = 0
         for numero, linea in enumerate(lineas, start=1):
             texto = linea.strip()
             if not texto:
                 continue
             if any(b.search(texto) for b in buscados):
                 encontradas.append((str(archivo.relative_to(carpeta)), numero, texto[:RECORTE]))
+                del_archivo += 1
                 if len(encontradas) >= tope:
                     return encontradas
+                if del_archivo >= por_archivo:
+                    break
     return encontradas
 
 
@@ -148,6 +158,7 @@ def main(argv=None):
     p.add_argument("--proyecto", required=True)
     p.add_argument("--termino", action="append", default=[])
     p.add_argument("--tope", type=int, default=TOPE)
+    p.add_argument("--por-archivo", type=int, default=POR_ARCHIVO, dest="por_archivo")
     p.add_argument("--raiz", default="")
     args = p.parse_args(argv)
     raiz = Path(args.raiz).expanduser() if args.raiz else raiz_cerebro()
@@ -164,7 +175,7 @@ def main(argv=None):
     contexto = cerebro(raiz, "contexto", slug) if cierto and slug else None
     carpeta = carpeta_proyecto(raiz, slug) if cierto and slug else None
     previos = tickets_previos(carpeta)
-    hallados = coincidencias(carpeta, args.termino, args.tope)
+    hallados = coincidencias(carpeta, args.termino, args.tope, args.por_archivo)
     print(informe(args.proyecto, resolucion, contexto, previos, hallados, carpeta), end="")
     return 0
 

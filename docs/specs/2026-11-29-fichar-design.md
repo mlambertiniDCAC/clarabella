@@ -94,6 +94,22 @@ Lo que se decidió al escribirla:
 - **Un solo crítico con tres modos** (`contraste`) en vez de tres agentes: la checklist
   cambia, el oficio no.
 
+## Lo que corrigió la primera corrida real (logos de Mi Actividad PSP, 2026-11-30)
+
+- **`ubicar` con el slug caía en `_sin-clasificar`.** `catalogo.resolver` del cerebro
+  comparaba nombre, alias y contenido, nunca el slug, así que pasarle
+  `psp-migracion-agropagos` resolvía ambiguo contra `psp`. Arreglado en el cerebro: un slug
+  exacto resuelve `exacta`.
+- **El stock no siempre es el proyecto que resuelve.** Mi Actividad tiene proyecto propio en
+  el catálogo, pero su desarrollo vive en el stock de agropagos. `fichar` ahora pregunta
+  cuando no coinciden.
+- **Un documento largo se comía los antecedentes.** `antecedentes.py` tenía tope global pero
+  no por archivo: las 18 coincidencias salieron todas del mismo análisis viejo. Entra
+  `--por-archivo` (3 por defecto).
+- **Cuando el pedido ES una pregunta de investigación**, la indagación del mecanismo en el
+  código puede arrancar en paralelo al Analista en vez de esperar al paso 5: no depende de
+  las funcionalidades y es lo que el usuario pidió saber.
+
 ## Iteración 3 — deuda técnica
 
 1. Identificar el punto de dolor, los actores que participan, y entender qué hacer y por qué.

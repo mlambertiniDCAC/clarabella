@@ -64,6 +64,15 @@ class Coincidencias(unittest.TestCase):
             carpeta = proyecto(Path(tmp), 'plaft', [('notas.md', 'rol\n' * 20)])
             self.assertEqual(len(antecedentes.coincidencias(carpeta, ['rol'], tope=3)), 3)
 
+    def test_un_archivo_largo_no_se_come_el_informe(self):
+        with TemporaryDirectory() as tmp:
+            carpeta = proyecto(Path(tmp), 'plaft', [
+                ('largo.md', 'rol\n' * 20),
+                ('otro.md', 'el rol del oficial\n'),
+            ])
+            hallados = antecedentes.coincidencias(carpeta, ['rol'], tope=10, por_archivo=2)
+            self.assertEqual([r for r, _, _ in hallados], ['largo.md', 'largo.md', 'otro.md'])
+
     def test_sin_terminos_no_busca(self):
         with TemporaryDirectory() as tmp:
             carpeta = proyecto(Path(tmp), 'plaft', [('notas.md', 'rol\n')])

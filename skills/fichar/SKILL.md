@@ -25,7 +25,16 @@ artifact; cargarlos es del usuario.
 | `deuda-tecnica` | duele mantenerlo, migrar algo, sacarse un parche de encima | pendiente de escribir: avisá que el protocolo todavía no está y hacé la investigación con los pasos comunes de abajo |
 | `desarrollo` | hay un PRD, o algo que entró por la ventana y no estaba en él | `clarabella:fichar-desarrollo`, en modo `proyecto` (todos los tickets del PRD) o `continuación` (una parte, o lo que entró por la ventana). De acá salen **varias** fichas y su PERT |
 
-**El proyecto** no se pregunta: lo resuelve el cerebro contra su catálogo.
+**El proyecto** no se pregunta: lo resuelve el cerebro contra su catálogo. Pasale el nombre
+**como lo dijo el usuario**, o el slug que devolvió `resolver-nombre`; un nombre a medias
+puede resolver por contenido y caer en `_sin-clasificar`.
+
+**Pero el stock sí se pregunta cuando no coinciden.** Si la funcionalidad que se ficha tiene
+proyecto propio en el catálogo y el desarrollo —el índice numerado, las fichas vigentes— vive
+en el stock de otro proyecto, preguntá con `AskUserQuestion` en cuál va. Pasó con Mi
+Actividad: resuelve exacto a `mi-actividad`, pero US8, E14 y la numeración `E##` están en
+`psp-migracion-agropagos`, y una ficha en el stock equivocado no entra en su PERT ni en su
+índice.
 
 **La raíz del cerebro:** `$CEREBRO_RAIZ`, o `~/projects/portfolio`. Si no hay cerebro,
 **frená y decilo**: una ficha sin dónde archivarse se pierde, y no se escribe en un
