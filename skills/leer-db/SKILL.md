@@ -165,6 +165,36 @@ mariadb --defaults-extra-file=${CLAUDE_PLUGIN_DATA}/leer-db/credenciales/<entorn
 - `--defaults-extra-file` tiene que ser la primera opción (si no, el cliente la ignora).
 - Si no está `mariadb`, usar `mysql` con las mismas opciones.
 
+Si no hay ninguno de los dos en el host, correrlo en un contenedor efímero (no instalar
+nada en el host):
+
+```bash
+docker run --rm \
+  -v "${CLAUDE_PLUGIN_DATA}/leer-db/credenciales/<entorno>.cnf:/svc.cnf:ro" \
+  mariadb:10.11 mariadb --defaults-extra-file=/svc.cnf \
+  --init-command="SET SESSION TRANSACTION READ ONLY" --table -e "<query aquí>"
+```
+
+- Usar una imagen `mariadb` que ya esté descargada (`docker image ls mariadb`); si no hay
+  ninguna, avisar al usuario antes de hacer `pull`.
+- Igual que en Postgres, dentro del contenedor `127.0.0.1` es el contenedor: para una base
+  local va `host=host.docker.internal` en el archivo.
+
+**Antes de culpar a las credenciales, mirá el host.** Si el `.cnf` apunta a un nombre
+interno de Kubernetes (`*.svc.cluster.local`), ese nombre no resuelve ni desde el
+contenedor ni desde el host sin el túnel: pedile al usuario que levante la VPN, o que diga
+cómo llega él (un `kubectl port-forward`, o un host y puerto alcanzables). Para ver si el
+problema es DNS y no acceso:
+
+```bash
+python3 -c "import socket,sys; print(socket.gethostbyname(sys.argv[1]))" <host del .cnf>
+```
+
+Si resuelve en el host pero no en el contenedor, pasale
+`--add-host <host>:<ip>` al `docker run`. El host del `.cnf` se saca con
+`grep '^host' <entorno>.cnf` — eso no es la password y no rompe la regla de no leer el
+archivo.
+
 ### Postgres
 
 Si `psql` está instalado en el host:
