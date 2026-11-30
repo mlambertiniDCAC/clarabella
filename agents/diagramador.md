@@ -43,8 +43,14 @@ declara, y al final un solo diagrama de flujo con el happy path de todo el desar
 **Reglas.** Un diagrama por funcionalidad, no uno gigante. Cada rama `alt` sale de una
 variante declarada en `funcionalidades.md`, y se nombra igual. Si una funcionalidad no tiene
 errores declarados, el diagrama lo dice en "Qué muestra" en vez de inventarlos. Los `Note`
-son para las reglas de negocio, no para comentarios de implementación. Que el mermaid
-compile: etiquetas entre comillas si llevan `:` o paréntesis.
+son para las reglas de negocio, no para comentarios de implementación.
+
+**Que el mermaid compile, y comprobalo.** Etiquetas entre comillas si llevan `:` o
+paréntesis. Si la máquina tiene mermaid a mano, pasale cada bloque por `mermaid.parse` y no
+entregues hasta que den OK; si no la tiene, releé cada bloque buscando lo que siempre lo
+rompe: dos puntos sin comillas, paréntesis en una etiqueta, un `alt` sin `end`, un
+`participant` usado antes de declararse. Un diagrama que no compila no se ve, y el que lo
+abre no sabe si el error es del dibujo o del artifact.
 
 ## Contrato de salida
 
