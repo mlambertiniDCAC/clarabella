@@ -23,7 +23,7 @@ artifact; cargarlos es del usuario.
 |------|--------|-----------|
 | `bug` | algo funciona mal o dejó de funcionar | `clarabella:fichar-bug` |
 | `deuda-tecnica` | duele mantenerlo, migrar algo, sacarse un parche de encima | pendiente de escribir: avisá que el protocolo todavía no está y hacé la investigación con los pasos comunes de abajo |
-| `desarrollo` | hay un PRD, una funcionalidad nueva pedida o un desarrollo previo que se continúa | `clarabella:fichar-desarrollo` (de acá salen **varias** fichas y su PERT) |
+| `desarrollo` | hay un PRD, o algo que entró por la ventana y no estaba en él | `clarabella:fichar-desarrollo`, en modo `proyecto` (todos los tickets del PRD) o `continuación` (una parte, o lo que entró por la ventana). De acá salen **varias** fichas y su PERT |
 
 **El proyecto** no se pregunta: lo resuelve el cerebro contra su catálogo.
 

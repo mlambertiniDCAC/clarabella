@@ -30,6 +30,11 @@ nunca para decidir qué se pide.
     - **Errores:** <una línea por variante que la fuente nombra; si no nombra ninguna, decilo>
     - **Qué no incluye:** <lo que podría confundirse con esta funcionalidad y no es>
 
+    ## Encaje (solo en modo continuación)
+    - **F<n> toca:** <ficha vigente del índice> — <se solapa | la completa | la supera>
+    - **De lo ya entregado cambia:** <qué comportamiento, y quién lo consume>
+    - **Queda superada:** <ficha> — <por qué>
+
     ## Lo que la fuente no dice
     - D1 · <la pregunta> — <por qué hace falta para fichar>
 

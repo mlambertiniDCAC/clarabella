@@ -7,7 +7,11 @@ los repos) y su id: el `E##` del nombre del archivo, o el `**Ticket:** T#####` s
 número. Las dependencias a ids del lote son aristas; las que nombran otro proyecto quedan
 aparte, como externas, porque no las ordena este lote.
 
-Uso: pert.py <ficha.md>... [--mermaid]
+Uso: pert.py <ficha.md>... [--hecha E01] [--mermaid]
+
+`--hecha` marca una ficha ya entregada: no es trabajo pendiente, no suma dias al camino
+critico y satisface a quien dependia de ella. Sirve para fichar algo que entra en un
+proyecto a medio desarrollar.
 
 Salida: 0 sin problemas, 1 con ciclos o dependencias que faltan, 2 error de formato.
 """
@@ -112,11 +116,12 @@ def leer(ruta):
     }
 
 
-def orden(fichas):
+def orden(fichas, hechas=frozenset()):
     """Orden topológico por capas: cada capa puede arrancar junta."""
-    pendientes = {f["id"]: set(d for d in f["depende"] if d in {x["id"] for x in fichas})
-                  for f in fichas}
-    capas, resueltos = [], set()
+    conocidos = {f["id"] for f in fichas} | set(hechas)
+    pendientes = {f["id"]: set(d for d in f["depende"] if d in conocidos)
+                  for f in fichas if f["id"] not in hechas}
+    capas, resueltos = [], set(hechas)
     while pendientes:
         libres = sorted(i for i, deps in pendientes.items() if deps <= resueltos)
         if not libres:
@@ -128,15 +133,15 @@ def orden(fichas):
     return capas, []
 
 
-def camino_critico(fichas):
-    """El camino más largo en días, y su duración."""
+def camino_critico(fichas, hechas=frozenset()):
+    """El camino más largo en días, y su duración. Lo ya hecho no suma."""
     por_id = {f["id"]: f for f in fichas}
     memoria, visitando = {}, set()
 
     def largo(i):
         if i in memoria:
             return memoria[i]
-        if i in visitando:
+        if i in visitando or i in hechas:
             return (0.0, [])
         visitando.add(i)
         ficha = por_id[i]
@@ -153,21 +158,26 @@ def camino_critico(fichas):
 
     mejor = (0.0, [])
     for f in fichas:
+        if f["id"] in hechas:
+            continue
         total, ruta = largo(f["id"])
         if total > mejor[0]:
             mejor = (total, ruta)
     return mejor
 
 
-def faltantes(fichas):
-    conocidos = {f["id"] for f in fichas}
-    return sorted({(f["id"], d) for f in fichas for d in f["depende"] if d not in conocidos})
+def faltantes(fichas, hechas=frozenset()):
+    conocidos = {f["id"] for f in fichas} | set(hechas)
+    return sorted({(f["id"], d) for f in fichas for d in f["depende"]
+                   if d not in conocidos and f["id"] not in hechas})
 
 
-def mermaid(fichas):
+def mermaid(fichas, hechas=frozenset()):
     lineas = ["graph LR"]
     for f in fichas:
         dias = f"{dias_a_texto(f['dias'])}d" if f["dias"] is not None else "sin estimar"
+        if f["id"] in hechas:
+            dias = "hecha"
         lineas.append(f'  {f["id"]}["{f["id"]} · {f["titulo"][:38]}<br/>{dias}"]')
     for f in fichas:
         for d in f["depende"]:
@@ -175,15 +185,18 @@ def mermaid(fichas):
     return "\n".join(lineas)
 
 
-def informe(fichas, con_mermaid=False):
-    capas, ciclo = orden(fichas)
-    critico, ruta = camino_critico(fichas)
-    secuencial = sum(f["dias"] or 0.0 for f in fichas)
-    sin_estimar = [f["id"] for f in fichas if f["dias"] is None]
-    faltan = faltantes(fichas)
+def informe(fichas, con_mermaid=False, hechas=frozenset()):
+    capas, ciclo = orden(fichas, hechas)
+    critico, ruta = camino_critico(fichas, hechas)
+    pendientes = [f for f in fichas if f["id"] not in hechas]
+    secuencial = sum(f["dias"] or 0.0 for f in pendientes)
+    sin_estimar = [f["id"] for f in pendientes if f["dias"] is None]
+    faltan = faltantes(fichas, hechas)
     lineas = ["# PERT del lote", "",
-              f"FICHAS: {len(fichas)} · secuencial {plural_dias(secuencial)} · "
-              f"camino crítico {plural_dias(critico)}"]
+              f"FICHAS: {len(pendientes)} pendientes"
+              + (f" · {len(hechas)} hecha" + ("" if len(hechas) == 1 else "s") if hechas else "")
+              + f" · secuencial {plural_dias(secuencial)}"
+              + f" · camino crítico {plural_dias(critico)}"]
     lineas.append("ORDEN: " + " | ".join(", ".join(capa) for capa in capas) if capas else "ORDEN: —")
     if ruta:
         lineas.append("CRÍTICO: " + " → ".join(ruta))
@@ -200,10 +213,10 @@ def informe(fichas, con_mermaid=False):
         lineas.append(
             f"| {f['id']} | {f['titulo']} | {f['area'] or '—'} | "
             f"{', '.join(f['repos']) or '—'} | "
-            f"{dias_a_texto(f['dias']) if f['dias'] is not None else '—'} | "
+            f"{'hecha' if f['id'] in hechas else dias_a_texto(f['dias']) if f['dias'] is not None else '—'} | "
             f"{', '.join(f['depende']) or '—'} |")
-    coordinar = [(f["id"], f["coordinar"]) for f in fichas if f["coordinar"]]
-    externas = [(f["id"], d, p) for f in fichas for d, p in f["externas"]]
+    coordinar = [(f["id"], f["coordinar"]) for f in pendientes if f["coordinar"]]
+    externas = [(f["id"], d, p) for f in pendientes for d, p in f["externas"]]
     lineas += ["", f"## Dependencias externas ({len(externas)})", ""]
     lineas += [f"- {i} espera {d}" + (f" de {p}" if p else "") for i, d, p in externas] or ["- ninguna"]
     lineas += ["", f"## A coordinar, sin bloquear ({len(coordinar)})", ""]
@@ -213,23 +226,25 @@ def informe(fichas, con_mermaid=False):
         dias = max((next(f["dias"] or 0.0 for f in fichas if f["id"] == i) for i in capa), default=0.0)
         lineas.append(f"{n}. {', '.join(capa)} — la capa cierra en {plural_dias(dias)}")
     if con_mermaid:
-        lineas += ["", "## Diagrama", "", "```mermaid", mermaid(fichas), "```"]
+        lineas += ["", "## Diagrama", "", "```mermaid", mermaid(fichas, hechas), "```"]
     return "\n".join(lineas) + "\n"
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="PERT de un lote de fichas")
     p.add_argument("fichas", nargs="+")
+    p.add_argument("--hecha", action="append", default=[])
     p.add_argument("--mermaid", action="store_true")
     args = p.parse_args(argv)
+    hechas = frozenset(i.strip() for valor in args.hecha for i in valor.split(",") if i.strip())
     try:
         fichas = [leer(f) for f in args.fichas]
     except FichaIlegible as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
-    print(informe(fichas, args.mermaid), end="")
-    capas, ciclo = orden(fichas)
-    return 1 if ciclo or faltantes(fichas) else 0
+    print(informe(fichas, args.mermaid, hechas), end="")
+    _, ciclo = orden(fichas, hechas)
+    return 1 if ciclo or faltantes(fichas, hechas) else 0
 
 
 if __name__ == "__main__":

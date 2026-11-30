@@ -23,6 +23,15 @@ Leés la fuente (PRD, anexos o las fichas previas) y `funcionalidades.md`.
 5. ¿Las variantes de error salen de la fuente?
 6. ¿Alguna "duda" es en realidad una decisión del usuario, y está planteada como tal?
 
+**Si el fichaje es `continuación`** —lo que se ficha no está en el PRD, o es la parte que
+sigue de algo ya fichado— además:
+
+7. ¿Alguna funcionalidad se solapa con una ficha vigente del índice de `tickets/`?
+8. ¿La sección `## Encaje` dice qué ficha queda superada y qué de lo ya entregado cambia de
+   comportamiento?
+9. ¿Está escrito de dónde entró el pedido, con quién y cuándo? Fuera del PRD, es lo único
+   que justifica que la ficha exista.
+
 ## Modo `arquitectura`
 
 Leés `funcionalidades.md`, `diagramas.md`, `arquitectura.md` y el código que haga falta
@@ -45,6 +54,8 @@ Leés `funcionalidades.md`, `arquitectura.md`, las fichas propuestas y la salida
 4. ¿El corte parte algo que es una sola cosa, o junta dos que no se prueban juntas?
 5. ¿La estimación es coherente con la superficie que declara la ficha?
 6. ¿El camino crítico pasa por algo que podría arrancar antes si se partiera?
+7. En `continuación`: ¿lo ya entregado está marcado como hecho, y lo que está parado sigue
+   contando como pendiente? Una ficha parada bloquea; una hecha, no.
 
 **Escribís** `contraste-<modo>.md` en la carpeta del material:
 

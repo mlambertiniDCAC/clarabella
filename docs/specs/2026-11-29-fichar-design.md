@@ -32,7 +32,7 @@ entra.
 | `agents/rastreador` (sonnet · alto) | Replica contra la base en solo lectura y escribe la secuencia real |
 | `agents/solucionador` (sonnet · alto) | Una propuesta completa, despachado tres veces en paralelo, sin saber de las otras |
 | `agents/critico` (opus · alto) | Rúbrica fija y recomendación; no decide |
-| `skills/fichar-desarrollo` | Los nueve pasos de un PRD o de un desarrollo que se continúa |
+| `skills/fichar-desarrollo` | Los nueve pasos, en modo `proyecto` (el PRD entero) o `continuación` (lo que entró por la ventana) |
 | `agents/analista` (sonnet · alto) | Las funcionalidades que pide la fuente, con variantes y dudas |
 | `agents/diagramador` (sonnet · alto) | Secuencia por funcionalidad y el flujo del happy path |
 | `agents/arquitecto` (opus · alto) | Nombres propios, qué existe, qué crear, el contrato |
@@ -70,9 +70,17 @@ usuario) → crítica → primera iteración.
 
 Lo que se decidió al escribirla:
 
-- **La fuente puede no ser un PRD.** El primer caso real —continuación de Destinatarios en
-  PSP y Mi Actividad— no tiene PRD: la fuente es el desarrollo previo archivado en el
-  cerebro. El paso 1 acepta las dos y frena si no hay ninguna.
+- **Dos modos, no uno.** Decisión de Marcos: `proyecto` saca todos los tickets de un PRD;
+  `continuación` ficha una parte de un desarrollo ya arrancado, o algo que entró por la
+  ventana y no estaba en el PRD original —como Destinatarios en PSP—. Cambian la fuente, la
+  crítica de las funcionalidades (encaje con el stock vigente), el alcance del PERT y el
+  cierre. Un proyecto pasa por los dos: el PRD se ficha una vez, y después cada cosa que
+  entra por la ventana va en modo `continuación`.
+- **En `continuación` la fuente es el pedido más el stock.** El `Origen:` de la ficha —quién
+  lo pidió y cuándo, con sus palabras— es lo único que justifica una ficha que no está en el
+  PRD. Y el PERT no es del lote nuevo: es del stock vigente con lo entregado marcado
+  `--hecha`, porque lo que importa es dónde entra lo nuevo y si corre el camino crítico.
+  Una ficha parada no es una ficha hecha: sigue pendiente y bloquea.
 - **El corte en fichas es decisión del usuario, y tiene dos precedentes suyos**: por área
   (US2, US7) y una ficha que cubre back e integración (US5, US10, decisión del 24-11). La
   skill los muestra y pregunta. La única regla que no se negocia: una ficha es algo que se

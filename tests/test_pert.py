@@ -181,6 +181,45 @@ class Informe(unittest.TestCase):
             self.assertIn('la capa cierra en 1 día\n', pert.informe(fs))
 
 
+class Hechas(unittest.TestCase):
+    def fichas(self, tmp):
+        return leidas(tmp, [('E01-a.md', E01), ('E02-b.md', E02), ('mi-actividad.md', E03)])
+
+    def test_una_ficha_hecha_sale_del_orden(self):
+        with TemporaryDirectory() as tmp:
+            capas, ciclo = pert.orden(self.fichas(tmp), hechas={'E01'})
+            self.assertEqual(capas, [['E02'], ['T25999']])
+            self.assertEqual(ciclo, [])
+
+    def test_una_ficha_hecha_satisface_a_quien_dependia(self):
+        with TemporaryDirectory() as tmp:
+            fs = leidas(tmp, [('E02-b.md', E02)])
+            self.assertEqual(pert.faltantes(fs, hechas={'E01'}), [])
+            self.assertEqual(pert.orden(fs, hechas={'E01'})[0], [['E02']])
+
+    def test_lo_hecho_no_suma_al_camino_critico(self):
+        with TemporaryDirectory() as tmp:
+            total, ruta = pert.camino_critico(self.fichas(tmp), hechas={'E01'})
+            self.assertEqual(total, 2.5)
+            self.assertEqual(ruta, ['E02', 'T25999'])
+
+    def test_el_informe_la_muestra_como_hecha_y_no_la_cuenta(self):
+        with TemporaryDirectory() as tmp:
+            texto = pert.informe(self.fichas(tmp), hechas={'E01'})
+            self.assertIn('FICHAS: 2 pendientes · 1 hecha · secuencial 2,5 días', texto)
+            self.assertIn('| ms-psp | hecha |', texto)
+
+    def test_por_cli_con_hecha_repetida_y_con_comas(self):
+        with TemporaryDirectory() as tmp:
+            rutas = fichas(tmp, [('E01-a.md', E01), ('E02-b.md', E02), ('mi-actividad.md', E03)])
+            hecho = subprocess.run(
+                [sys.executable, str(SCRIPT), *[str(r) for r in rutas], '--hecha', 'E01,E02'],
+                capture_output=True, text=True)
+            self.assertEqual(hecho.returncode, 0, hecho.stderr)
+            self.assertIn('FICHAS: 1 pendientes · 2 hechas', hecho.stdout)
+            self.assertIn('ORDEN: T25999', hecho.stdout)
+
+
 class Cli(unittest.TestCase):
     def correr(self, *rutas):
         return subprocess.run([sys.executable, str(SCRIPT), *[str(r) for r in rutas]],

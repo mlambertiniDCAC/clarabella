@@ -94,7 +94,7 @@ Nada de esto viaja en el plugin: cada dev lo configura con sus propios datos.
 | `clarabella` | Puerta de entrada: entiende el pedido y deriva a la skill que va |
 | `fichar` | De un problema a una ficha lista para cargar en la ticketera: antecedentes, tres soluciones en paralelo, crítica con rúbrica, artifact y cola en el cerebro |
 | `fichar-bug` | El protocolo de investigación de un bug: contexto en una ronda, replicación en solo lectura y la secuencia real |
-| `fichar-desarrollo` | El protocolo de un PRD (o de un desarrollo que se continúa): funcionalidades, diagramas, cruce con la infraestructura, el corte en fichas y su PERT, con una crítica después de cada etapa |
+| `fichar-desarrollo` | Dos modos: `proyecto` (todos los tickets de un PRD) y `continuación` (una parte, o lo que entró por la ventana). Funcionalidades, diagramas, cruce con la infraestructura, el corte en fichas y su PERT, con una crítica después de cada etapa |
 | `resolver-ticket` | Los 8 pasos manuales (0.3.0): vos con el control, en la sesión, sin subagentes |
 | `resolver-proyecto` | Uno o más tickets, solos: Coordinador, generadores, alineación, juicio antes de implementar, Implementador con Obreros, casos como scripts |
 | `juzgar-proyecto` | El Juez, en sesión aparte: dictamina si la solución de un lote sirve, antes de implementarla |
@@ -124,7 +124,7 @@ Nada de esto viaja en el plugin: cada dev lo configura con sus propios datos.
 
 | Script | Qué hace |
 |--------|----------|
-| `pert.py <ficha.md>… [--mermaid]` | El PERT de un lote de fichas: orden por capas, camino crítico, dependencias externas, ciclos y las que faltan; `--mermaid` dibuja el grafo |
+| `pert.py <ficha.md>… [--hecha E01] [--mermaid]` | El PERT de un lote de fichas: orden por capas, camino crítico, dependencias externas, lo que hay que coordinar sin bloquear, ciclos y las que faltan; `--hecha` saca del pendiente lo ya entregado sin perder sus dependencias; `--mermaid` dibuja el grafo |
 | `antecedentes.py --proyecto … --termino …` | Antecedentes de un problema antes de ficharlo: estado, pendientes sin cerrar, tickets archivados, coincidencias con archivo y línea, artifacts y relaciones |
 | `trazabilidad.py <ticket>` | Cruza los `CA#` de la spec con `Cubre:` del plan y la columna `Criterio` de los tests |
 | `reglas.py --worktree … --ownership …` | Alertas de tabla ajena, llamada entre ms y estado en clase sobre el diff (incluye archivos nuevos); `--snapshot` para el delta |
@@ -143,7 +143,7 @@ Tests: `python3 -m unittest discover -s tests -v`.
 0. Tipo (`bug` · `deuda-tecnica` · `desarrollo`), proyecto y lugar: la ficha es `tickets/<slug>.md` (con `E##-` si el proyecto numera su stock) y su material, la carpeta hermana
 1. `problema.md` con lo que trajo el usuario y sus adjuntos
 2. `antecedentes.py` → ¿esto ya se intentó? (gate: si ya hay ticket del mismo problema, se avisa)
-3. La investigación del tipo — en un bug, `fichar-bug`: contexto en una ronda y el Rastreador; en desarrollo, los nueve pasos de `fichar-desarrollo`, que vuelven con varias fichas y su PERT
+3. La investigación del tipo — en un bug, `fichar-bug`: contexto en una ronda y el Rastreador; en desarrollo, los nueve pasos de `fichar-desarrollo` en su modo (`proyecto` o `continuación`), que vuelven con varias fichas y su PERT
 4. Tres Solucionadores en paralelo, sin verse
 5. El Crítico puntúa con rúbrica y recomienda; **elige el usuario**
 6. Artifact autocontenido con una ancla por ficha (índice, SVG inline), registrado en el cerebro
