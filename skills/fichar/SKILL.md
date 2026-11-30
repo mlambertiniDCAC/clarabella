@@ -137,9 +137,17 @@ puede elegir la que el crítico descartó.
 
 La ficha completa —el detalle que no entra en el markdown— va a un artifact: una página que
 explique el problema y la solución elegida **sin leer nada más**. HTML autocontenido, con
-índice de anclas arriba, una ancla por ficha (`#E01`, `#E02`…) y los diagramas en SVG inline
-(nada de CDN). Si la sesión tiene las skills de diseño y diagramado de artifacts, cargalas
-antes de escribir la página.
+índice de anclas arriba y una ancla por ficha (`#E01`, `#E02`…). Si la sesión tiene las skills
+de diseño y diagramado de artifacts, cargalas antes de escribir la página.
+
+**Los diagramas van dentro del artifact, en bloques mermaid** (`<pre class="mermaid">`): los
+artifacts los renderizan de forma nativa, sin librería ni CDN. Lo que mermaid no puede dibujar
+va en SVG inline.
+
+**Gate: si el material tiene diagramas y el artifact no los tiene, el artifact está
+incompleto.** El artifact es el único lugar donde el usuario los va a leer: un `diagramas.md`
+en la carpeta no es entregable. Antes de publicar, contá los diagramas del material y contá
+los del artifact; si no coinciden, decí cuál falta y por qué.
 
 Qué lleva cada ficha dentro del artifact: el síntoma como lo reportaron, el estado del
 código hoy (con `archivo:línea`), la secuencia (en un bug, la de `reproduccion.md`, con el

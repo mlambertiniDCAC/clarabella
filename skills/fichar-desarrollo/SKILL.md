@@ -86,6 +86,10 @@ Un `clarabella:diagramador`: por funcionalidad, secuencia con el éxito y una ra
 variante de error, más un flujo con el happy path. Actores genéricos, como los nombra la
 fuente — los nombres propios son del paso siguiente.
 
+**Esta es la primera pasada de dos.** Lo que sale acá sirve para pensar y para que el
+Arquitecto tenga qué cruzar, pero **no es lo que se publica**: el paso 5 les cambia los
+actores, y el 6 y el 8 suelen cambiarles el mecanismo. La segunda pasada está en el paso 9.
+
 ## Paso 5 — El cruce con la infraestructura
 
 Un `clarabella:arquitecto` (opus): cada actor genérico pasa a ser `ms-psp`,
@@ -167,11 +171,19 @@ Presentale al usuario, en la sesión:
 3. **Lo que bloquea desde afuera:** las dependencias externas, con quién hay que hablar.
 4. **Lo que quedó abierto:** las decisiones que ni la fuente ni él cerraron todavía.
 
-El usuario aprueba, recorta o cambia el corte. Con eso, volvé a `clarabella:fichar`: el
-artifact (paso 6) con una ancla por ficha **más el PERT**, las fichas en `tickets/` (paso 7),
-sus filas en el índice (paso 7.1) y la cola (paso 8). En `continuación`, la ficha que quedó
-superada se anota con fecha y se queda: no se borra. Cada ficha va a la ticketera por
-separado y vuelve con su `T#####`, y ahí se bautiza.
+El usuario aprueba, recorta o cambia el corte. Con eso:
+
+**Primero, la segunda pasada de los diagramas.** Despachá de nuevo al Diagramador, con la
+arquitectura y las decisiones ya cerradas, para que los dibuje **con nombres propios**: esa
+pasada es la que va al artifact. Los del paso 4 quedan en el material como origen y no se
+publican. Si entre el paso 4 y acá cambió el mecanismo —y casi siempre cambia—, publicar los
+primeros es publicar un diseño que ya no existe.
+
+Después volvé a `clarabella:fichar`: el artifact (paso 6) con una ancla por ficha, **los
+diagramas de la segunda pasada** y el PERT, las fichas en `tickets/` (paso 7), sus filas en el
+índice (paso 7.1) y la cola (paso 8). En `continuación`, la ficha que quedó superada se anota
+con fecha y se queda: no se borra. Cada ficha va a la ticketera por separado y vuelve con su
+`T#####`, y ahí se bautiza.
 
 ## Errores comunes
 
@@ -182,6 +194,10 @@ separado y vuelve con su `T#####`, y ahí se bautiza.
   stock, con lo entregado marcado como hecho.
 - **Tratar una ficha parada como hecha** → sigue pendiente y bloquea.
 - **Diagramar con dudas abiertas** → se dibuja dos veces.
+- **Publicar el artifact con el PERT y sin los diagramas** → el PERT dice en qué orden, no cómo
+  funciona. Los diagramas son lo que el usuario abre para entender.
+- **Dibujar una sola vez** → los del paso 4 son la primera pasada; los que se publican se
+  rehacen después del paso 5, con nombres propios.
 - **Poner nombres propios antes del paso 5** → se inventan microservicios.
 - **Cortar por área sin preguntar** → es decisión del usuario y tiene dos precedentes.
 - **Una ficha que no se puede probar sola** → es una parte, no una ficha.
