@@ -168,6 +168,13 @@ la copia en `<material>/artifact.html` y registralo:
 `tickets/<slug>.md`, corto a propósito: la idea, el enlace a la ficha completa y los
 criterios. El detalle está en el artifact y en el material.
 
+**Y "corto" se mide.** Antes de escribirla, mirá el largo de dos fichas del mismo índice y
+escribí en esa escala: en el stock de agropagos van de **22 a 32 líneas**. Si la tuya pasa de
+unas 35, lo que sobra no es la ficha: es detalle que va al artifact. Los criterios no se
+recortan —son lo que hace cargable el ticket—, se recorta la prosa: el origen de tres líneas,
+la explicación de la estimación, el alcance de dos párrafos, los riesgos contados dos veces.
+Una ficha que no entra en una pantalla tampoco entra en la ticketera.
+
 ```markdown
 # <E## — ><título>
 
@@ -236,7 +243,9 @@ pendiente con `pendiente-estado <slug> <orden> en-curso`. Desde esa carpeta arra
 - **Inventar un `T#####`** → el número lo da la ticketera; hasta entonces, `E##` o el slug.
 - **Sesgar a los solucionadores** → tres propuestas iguales no se comparan.
 - **Decidir por el usuario** → el crítico recomienda; elige él.
-- **Una ficha larga** → el detalle va al artifact; la ficha es idea, criterios y alcance.
+- **Una ficha larga** → el detalle va al artifact; la ficha es idea, criterios y alcance. Si no
+  entra en una pantalla, no entra en la ticketera: medila contra las del mismo índice antes de
+  darla por escrita.
 - **Criterios no observables** ("que quede más prolijo") → no se pueden testear.
 - **Dar la estimación como acordada** → es una propuesta, y se escribe así.
 - **Borrar una ficha que quedó superada** → se anota con fecha y se queda como origen.
