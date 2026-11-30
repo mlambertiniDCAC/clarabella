@@ -23,7 +23,7 @@ artifact; cargarlos es del usuario.
 |------|--------|-----------|
 | `bug` | algo funciona mal o dejó de funcionar | `clarabella:fichar-bug` |
 | `deuda-tecnica` | duele mantenerlo, migrar algo, sacarse un parche de encima | pendiente de escribir: avisá que el protocolo todavía no está y hacé la investigación con los pasos comunes de abajo |
-| `desarrollo` | hay un PRD o una funcionalidad nueva pedida | pendiente de escribir: ídem |
+| `desarrollo` | hay un PRD, una funcionalidad nueva pedida o un desarrollo previo que se continúa | `clarabella:fichar-desarrollo` (de acá salen **varias** fichas y su PERT) |
 
 **El proyecto** no se pregunta: lo resuelve el cerebro contra su catálogo.
 
@@ -95,6 +95,12 @@ completá a mano lo que el script no ve: código, `docs/` de los microservicios 
 
 Seguí el protocolo de la tabla del paso 0. De acá sale el hecho sobre el que van a trabajar
 los solucionadores: en un bug, `reproduccion.md` con la secuencia real.
+
+**En desarrollo la rama es más larga y se desvía**: `fichar-desarrollo` corre sus nueve
+pasos —funcionalidades, diagramas, arquitectura, el corte en fichas y el PERT, con una
+crítica después de cada etapa— y vuelve acá en el paso 6 con **varias** fichas y el PERT
+para el artifact. Los pasos 4 y 5 de abajo (tres soluciones y crítica) son para un problema
+con una sola solución por elegir: en un desarrollo, lo que se elige es el corte.
 
 ## Paso 4 — Tres soluciones en paralelo, sin verse
 

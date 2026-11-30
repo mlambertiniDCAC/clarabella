@@ -22,7 +22,7 @@ sus gates y formatos, y se respetan tal cual.
 
 | El usuario pide… | Skill |
 |------------------|-------|
-| Convertir un problema en ficha para cargar en la ticketera, "fichemos este bug", "armá la ficha de esto", "tengo un PRD nuevo", "esto hay que ticketearlo" | `clarabella:fichar` (el tipo manda la investigación; en un bug delega en `clarabella:fichar-bug`) |
+| Convertir un problema en ficha para cargar en la ticketera, "fichemos este bug", "armá la ficha de esto", "tengo un PRD nuevo", "esto hay que ticketearlo" | `clarabella:fichar` (el tipo manda la investigación: delega en `clarabella:fichar-bug` o en `clarabella:fichar-desarrollo`) |
 | Ayuda con un ticket, resolver/arrancar `T#####`, "tengo un ticket de soporte/desarrollo" | `clarabella:resolver-ticket` (el flujo completo, desde el paso 0) |
 | Solo preparar los repos o la branch de un ticket | `clarabella:preparar-repo` |
 | Aislar un ticket para que no choque con otro | `clarabella:aislar-ticket` |

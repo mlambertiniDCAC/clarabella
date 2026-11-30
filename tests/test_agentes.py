@@ -25,6 +25,10 @@ ROLES = {
     'rastreador': ('sonnet', 'high'),
     'solucionador': ('sonnet', 'high'),
     'critico': ('opus', 'high'),
+    'analista': ('sonnet', 'high'),
+    'diagramador': ('sonnet', 'high'),
+    'arquitecto': ('opus', 'high'),
+    'contraste': ('sonnet', 'high'),
 }
 DESPACHAN = {'coordinador', 'implementador'}
 SESION_PRINCIPAL = {'coordinador', 'juez'}

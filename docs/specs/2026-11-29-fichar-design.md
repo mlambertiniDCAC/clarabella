@@ -32,6 +32,12 @@ entra.
 | `agents/rastreador` (sonnet · alto) | Replica contra la base en solo lectura y escribe la secuencia real |
 | `agents/solucionador` (sonnet · alto) | Una propuesta completa, despachado tres veces en paralelo, sin saber de las otras |
 | `agents/critico` (opus · alto) | Rúbrica fija y recomendación; no decide |
+| `skills/fichar-desarrollo` | Los nueve pasos de un PRD o de un desarrollo que se continúa |
+| `agents/analista` (sonnet · alto) | Las funcionalidades que pide la fuente, con variantes y dudas |
+| `agents/diagramador` (sonnet · alto) | Secuencia por funcionalidad y el flujo del happy path |
+| `agents/arquitecto` (opus · alto) | Nombres propios, qué existe, qué crear, el contrato |
+| `agents/contraste` (sonnet · alto) | La crítica de una pasada, en tres modos |
+| `scripts/pert.py` | Orden por capas, camino crítico, externas, ciclos y faltantes |
 | `scripts/antecedentes.py` | Estado, pendientes sin cerrar, tickets archivados, coincidencias con archivo y línea, artifacts, relaciones |
 | `cerebro bautizar` (repo del cerebro) | Con el `T#####`: crea la carpeta del ticket, copia la ficha como `spec.md`, muda el material a `investigacion/` y anota el número |
 
@@ -51,12 +57,36 @@ entra.
 - **`fichas.py` pasó a `resumen_juicio.py`**: "ficha" ahora quiere decir el pre-ticket, que
   es como lo llama Marcos. Lo que el Juez lee son `resumenes/`.
 
-## Iteración 1 (esta)
+## Iteración 1
 
-Las piezas comunes y la rama `bug`, completas. Las otras dos ramas avisan que su protocolo
-todavía no está escrito y caen en los pasos comunes.
+Las piezas comunes y la rama `bug`, completas (0.9.0).
 
-## Iteración 2 — deuda técnica
+## Iteración 2 — desarrollo, desde un PRD (0.10.0)
+
+Implementada. Los nueve pasos quedaron como los pidió Marcos, con una crítica después de
+cada etapa generativa: funcionalidades (Analista) → crítica → diagramas (Diagramador) →
+arquitectura (Arquitecto, opus) → crítica → corte en fichas y PERT (en la sesión, con el
+usuario) → crítica → primera iteración.
+
+Lo que se decidió al escribirla:
+
+- **La fuente puede no ser un PRD.** El primer caso real —continuación de Destinatarios en
+  PSP y Mi Actividad— no tiene PRD: la fuente es el desarrollo previo archivado en el
+  cerebro. El paso 1 acepta las dos y frena si no hay ninguna.
+- **El corte en fichas es decisión del usuario, y tiene dos precedentes suyos**: por área
+  (US2, US7) y una ficha que cubre back e integración (US5, US10, decisión del 24-11). La
+  skill los muestra y pregunta. La única regla que no se negocia: una ficha es algo que se
+  puede probar solo.
+- **El PERT es un script nuevo, `pert.py`, y no `contratos.py`.** `contratos.py` necesita
+  carpetas `T#####` con `plan.md` y da orden, no duración. `pert.py` lee el encabezado de
+  las fichas (`Depende de`, `Estimación propuesta`, área, repos), ordena por capas, calcula
+  el camino crítico, separa las dependencias externas de las que coordinan sin bloquear, y
+  detecta ciclos y dependencias que faltan. Las dependencias salen del contrato que declara
+  el Arquitecto: el que consume depende del que expone.
+- **Un solo crítico con tres modos** (`contraste`) en vez de tres agentes: la checklist
+  cambia, el oficio no.
+
+## Iteración 3 — deuda técnica
 
 1. Identificar el punto de dolor, los actores que participan, y entender qué hacer y por qué.
 2. Con los actores, los diagramas de secuencia y de flujo que necesita el artifact.
@@ -66,27 +96,6 @@ todavía no está escrito y caen en los pasos comunes.
 Lo que hay que escribir: cómo se nombra el dolor (de dónde sale: un pendiente del proyecto,
 un `npm audit`, una regla que se repite, un parche que ya se tocó tres veces), y cómo se
 levantan los actores de un flujo que todavía no tiene reproducción.
-
-## Iteración 3 — desarrollo, desde un PRD
-
-1. Leer el PRD y la documentación anexa: obtener contexto.
-2. Definir las funcionalidades principales.
-3. Criticar las funcionalidades contra lo que el PRD pide.
-4. Por funcionalidad, diagramas de secuencia con sus variantes de éxito y error, más un
-   diagrama de flujo con el happy path, identificando actores.
-5. Cruzar los diagramas con la infraestructura: los actores dejan de ser "API PSP" y pasan a
-   ser microservicios y módulos concretos, leyendo los `docs/` de cada uno, y se ve qué hay
-   que crear.
-6. Criticar la arquitectura y los diagramas.
-7. Presentar las fichas que se van a crear —varias— con un mapa PERT de dependencias.
-8. Criticar el PERT.
-9. Presentar la primera iteración con fichas.
-
-Lo que hay que escribir: dónde vive el PRD (la categoría `prd` del cerebro ya existe), cómo
-se corta una funcionalidad en fichas sin que se solapen, y el PERT: formato, de dónde salen
-las dependencias (del contrato de cada ficha, como ya hace `contratos.py` con un lote) y
-cómo se dibuja en el artifact. `contratos.py` ya da el orden de un lote por lo que cada
-ticket expone y consume: el PERT de fichas debería salir de ahí y no de un criterio nuevo.
 
 ## Lo que queda afuera a propósito
 
