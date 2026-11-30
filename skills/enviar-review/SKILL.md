@@ -46,6 +46,12 @@ No fuerces, no adivines, no resuelvas conflictos automáticamente.
   Si un repo falla (conflicto, error de `arc`), frená **ese repo** y avisá — no bloquea a los
   demás, que pueden seguir/haber terminado igual.
 - **No commitear/enviar nada fuera de la branch del ticket.**
+- **Commiteá siempre con rutas: `git commit -F <archivo> -- <rutas>`.** Un `git commit` a
+  secas se lleva **todo lo que esté en el índice**, incluido lo que otra sesión o el propio
+  usuario dejaron staged, y eso termina en tu Differential sin que nadie lo haya mirado.
+  `git add` tampoco va con `-A` ni con directorios. Y antes de commitear, mirá
+  `git status --short` entero: si hay trabajo que no es tuyo, nombralo en el informe en vez
+  de arrastrarlo.
 - **NUNCA `git push` de la branch del ticket al remoto real de Phabricator** después de
   `arc diff --create`. `arc diff` ya sube el contenido a su propia área de staging; un push
   posterior al remoto real puede hacer que Phabricator auto-cierre la Revision (matchea el

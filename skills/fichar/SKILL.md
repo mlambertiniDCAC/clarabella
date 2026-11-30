@@ -237,6 +237,14 @@ queda en `tickets/`: es el origen. Después, a mano: anotá el número en el ín
 pendiente con `pendiente-estado <slug> <orden> en-curso`. Desde esa carpeta arranca
 `clarabella:resolver-ticket` en el paso 0, con la spec ya escrita.
 
+## Si hay que commitear el cerebro
+
+El cerebro es un repo **compartido con otras sesiones**, que suelen dejar cosas a medio
+escribir y a veces staged. Commiteá siempre con rutas —`git commit -F <archivo> -- <rutas>`—
+y nunca a secas: un `git commit` sin rutas se lleva lo que haya en el índice, sea de quien
+sea. Después de commitear, verificá con `git show --name-only` que no entró nada ajeno, y
+decí en el informe qué quedó sin commitear de otras sesiones.
+
 ## Errores comunes
 
 - **Fichar sin mirar antecedentes ni el índice** → es el paso que evita el ticket repetido.
@@ -251,3 +259,8 @@ pendiente con `pendiente-estado <slug> <orden> en-curso`. Desde esa carpeta arra
 - **Borrar una ficha que quedó superada** → se anota con fecha y se queda como origen.
 - **Archivar un importe, un CBU o un CVU** → la referencia, nunca el dato.
 - **Esperar que Clarabella cargue el ticket** → no tiene acceso a la ticketera.
+- **Una ficha del lote que ya existía y ya tenía número** → antes de pedirle al usuario que la
+  cargue, buscá su `T#####` en el índice, en los pendientes y en el material del proyecto. Si
+  el índice no lo registra pero un pendiente sí, el índice miente: pasó, y salió un ticket
+  duplicado.
+- **`git commit` sin rutas en el cerebro** → se lleva lo que otra sesión dejó en el índice.
