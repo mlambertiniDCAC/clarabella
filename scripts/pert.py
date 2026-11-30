@@ -38,6 +38,8 @@ EXTERNA = re.compile(r"\bde\s+([a-záéíóúñ][\w\s-]+)$", re.I)
 
 SIN_DEPENDENCIA = ("—", "-", "", "ninguna", "nada")
 
+PARENTESIS = re.compile(r"\([^()]*\)")
+
 
 class FichaIlegible(Exception):
     pass
@@ -71,9 +73,15 @@ def id_de(ruta, datos):
 
 
 def dependencias(valor):
-    """Las dependencias declaradas: (id del lote) y (texto, proyecto) de las externas."""
+    """Las dependencias declaradas: ids del lote, y (id, proyecto) de las externas.
+
+    Lo que va entre paréntesis es explicación, no dependencia: se saca antes de partir, que
+    es lo que evita leer "(el adaptador, hoy sin commitear)" como dos dependencias y
+    `[E01](E01-ficha.md)` como dos veces E01. Un trozo sin ningún id no es dependencia.
+    """
     if valor.strip().lower() in SIN_DEPENDENCIA:
         return [], []
+    valor = PARENTESIS.sub(" ", valor)
     internas, externas = [], []
     for parte in re.split(r"[·,;]| y ", valor):
         trozo = parte.strip().strip(".")
@@ -85,9 +93,7 @@ def dependencias(valor):
             internas.extend(ids)
         elif ids and proyecto:
             externas.append((ids[0], proyecto.group(1).strip()))
-        else:
-            externas.append((trozo, ""))
-    return internas, externas
+    return list(dict.fromkeys(internas)), list(dict.fromkeys(externas))
 
 
 def leer(ruta):

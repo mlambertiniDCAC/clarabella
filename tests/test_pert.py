@@ -257,3 +257,26 @@ class Cli(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ProsaEnDependeDe(unittest.TestCase):
+    def leer_dep(self, valor):
+        with TemporaryDirectory() as tmp:
+            texto = f'# E30 — x\n\n**Depende de:** {valor}\n**Estimación propuesta:** 1 día\n'
+            return pert.leer(fichas(tmp, [('E30-x.md', texto)])[0])
+
+    def test_lo_que_esta_entre_parentesis_es_explicacion(self):
+        f = self.leer_dep('E01 (el código en el ítem) · T25874 (el adaptador, hoy sin commitear)')
+        self.assertEqual(f['depende'], ['E01', 'T25874'])
+        self.assertEqual(f['externas'], [])
+
+    def test_un_link_markdown_no_cuenta_dos_veces(self):
+        self.assertEqual(self.leer_dep('[E01](E01-contraparte.md)')['depende'], ['E01'])
+
+    def test_un_trozo_sin_id_no_es_dependencia(self):
+        f = self.leer_dep('— · El motor que reusa ya landeó, y las rutas existen')
+        self.assertEqual((f['depende'], f['externas']), ([], []))
+
+    def test_la_externa_con_proyecto_se_sigue_detectando(self):
+        self.assertEqual(self.leer_dep('E01 · E14 de permisos PSP')['externas'],
+                         [('E14', 'permisos PSP')])
